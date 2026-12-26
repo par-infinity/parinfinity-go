@@ -2,6 +2,8 @@
 
 For Go 1.23 or newer.
 
+[SDK page](https://par-infinity.com/developers/sdks/) | [API reference](https://par-infinity.com/developers/api/)
+
 ## Install
 
 ```bash
