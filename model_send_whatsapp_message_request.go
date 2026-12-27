@@ -45,7 +45,7 @@ type SendWhatsappMessageRequest struct {
 	// Required for `template`.
 	TemplateId     *string `json:"template_id,omitempty"`
 	HeaderVariable *string `json:"header_variable,omitempty"`
-	// Values of the template text, in order, separated by commas.
+	// Values of the template text, in order, separated by commas. For a template with named variables: in the order the names first appear in the text.
 	BodyVariables *string `json:"body_variables,omitempty"`
 	UrlVariable   *string `json:"url_variable,omitempty"`
 	// Required for `interactive`.
