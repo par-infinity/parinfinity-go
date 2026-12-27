@@ -17,7 +17,7 @@ import (
 // checks if the ChatExtraArgs type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ChatExtraArgs{}
 
-// ChatExtraArgs Optional model settings. No other names are accepted.
+// ChatExtraArgs Optional model settings. They can also be given next to `model`, without `extra_args`. No other names are accepted.
 type ChatExtraArgs struct {
 	Temperature       *float32                 `json:"temperature,omitempty"`
 	TopP              *float32                 `json:"top_p,omitempty"`

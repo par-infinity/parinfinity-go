@@ -60,6 +60,8 @@ type APIClient struct {
 
 	NumbersAPI *NumbersAPIService
 
+	RCSAPI *RCSAPIService
+
 	SMSAPI *SMSAPIService
 
 	VoiceAPI *VoiceAPIService
@@ -101,6 +103,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.FlowAPI = (*FlowAPIService)(&c.common)
 	c.MediaAPI = (*MediaAPIService)(&c.common)
 	c.NumbersAPI = (*NumbersAPIService)(&c.common)
+	c.RCSAPI = (*RCSAPIService)(&c.common)
 	c.SMSAPI = (*SMSAPIService)(&c.common)
 	c.VoiceAPI = (*VoiceAPIService)(&c.common)
 	c.WhatsAppAPI = (*WhatsAppAPIService)(&c.common)

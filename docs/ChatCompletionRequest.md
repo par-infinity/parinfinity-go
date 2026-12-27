@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Model** | **string** | A model enabled for your account. | 
 **Messages** | [**[]ChatMessage**](ChatMessage.md) | The conversation so far, oldest first. | 
 **MaxOutputTokens** | Pointer to **int32** | Most tokens the answer may have. The highest value is a limit of your account. | [optional] 
+**Stream** | Pointer to **bool** | &#x60;true&#x60;: the answer comes in parts, as server-sent events. | [optional] [default to false]
 **ExtraArgs** | Pointer to [**ChatExtraArgs**](ChatExtraArgs.md) |  | [optional] 
 
 ## Methods
@@ -92,6 +93,31 @@ SetMaxOutputTokens sets MaxOutputTokens field to given value.
 `func (o *ChatCompletionRequest) HasMaxOutputTokens() bool`
 
 HasMaxOutputTokens returns a boolean if a field has been set.
+
+### GetStream
+
+`func (o *ChatCompletionRequest) GetStream() bool`
+
+GetStream returns the Stream field if non-nil, zero value otherwise.
+
+### GetStreamOk
+
+`func (o *ChatCompletionRequest) GetStreamOk() (*bool, bool)`
+
+GetStreamOk returns a tuple with the Stream field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStream
+
+`func (o *ChatCompletionRequest) SetStream(v bool)`
+
+SetStream sets Stream field to given value.
+
+### HasStream
+
+`func (o *ChatCompletionRequest) HasStream() bool`
+
+HasStream returns a boolean if a field has been set.
 
 ### GetExtraArgs
 

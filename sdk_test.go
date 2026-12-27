@@ -78,7 +78,7 @@ func TestSendAndReusedConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := calls(t, "reused-drop")
-	want := call{"POST", "/api/v1/sms/send/", "test-key", "parinfinity-go/0.1.1", `{"bind_name":"b","message":"Hi","to":"12025550123"}`}
+	want := call{"POST", "/api/v1/sms/send/", "test-key", "parinfinity-go/0.2.0", `{"bind_name":"b","message":"Hi","to":"12025550123"}`}
 	if len(got) != 2 || got[0] != want {
 		t.Fatalf("%d calls: %+v", len(got), got)
 	}
@@ -99,7 +99,7 @@ func TestEveryEndpoint(t *testing.T) {
 		}
 	}
 	get(t, "/_ops", &ops)
-	if len(ops) != 51 {
+	if len(ops) != 61 {
 		t.Fatal(len(ops))
 	}
 	c := reflect.ValueOf(client(t, "ok", Options{}).APIClient).Elem()
@@ -143,7 +143,7 @@ func TestEveryEndpoint(t *testing.T) {
 			}
 			if string(op.Body) != "null" {
 				for i := 0; i < r.NumMethod(); i++ {
-					if r.Type().Method(i).Name != "Execute" {
+					if r.Type().Method(i).Name != "Execute" && r.Method(i).Type().In(0).Kind() != reflect.String {
 						v := reflect.New(r.Method(i).Type().In(0))
 						if err := json.Unmarshal(op.Body, v.Interface()); err != nil {
 							t.Fatal(err)
@@ -294,5 +294,47 @@ func TestUploadIsRepeatedWholeAfter429(t *testing.T) {
 	file, _ := os.Open(path)
 	if _, _, err := c.AIAPI.CreateTranscription(ctx).IdempotencyKey("order-1042-summary").File(file).Model("your-model").Execute(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestChatTextImagesAndErrors(t *testing.T) {
+	chat := func(scenario string, content any, stream bool) error {
+		m := NewChatMessage("user")
+		m.SetContent(content)
+		q := NewOpenAIChatRequest("m", []ChatMessage{*m})
+		if stream {
+			q.SetStream(true)
+		}
+		_, _, err := client(t, scenario, Options{}).AIAPI.CreateOpenAIChatCompletion(ctx).OpenAIChatRequest(*q).Execute()
+		return err
+	}
+	image := NewChatContentPart("image_url")
+	image.SetImageUrl(*NewChatContentPartImageUrl("https://example.com/a.png"))
+	for _, content := range []any{"Hello", []ChatContentPart{*image}} {
+		if err := chat("chat", content, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := calls(t, "chat")
+	if !strings.Contains(got[0].Body, `"content":"Hello"`) || !strings.Contains(got[1].Body, `"content":[{"image_url":{"url":"https://example.com/a.png"},"type":"image_url"}]`) {
+		t.Fatal(got)
+	}
+	if code, reason := ErrorInfo(chat("ai-error", "Hello", false)); code != 404 || reason != "This model does not exist" {
+		t.Fatal(code, reason)
+	}
+	// The README says that these do not work. When this fails, they do: change the README.
+	if err := chat("stream", "Hello", true); err == nil {
+		t.Fatal("stream works")
+	}
+	m := NewChatMessage("user")
+	m.SetContent("Hello")
+	if _, _, err := client(t, "stream", Options{}).AIAPI.CreateChatCompletion(ctx).ChatCompletionRequest(*NewChatCompletionRequest("m", []ChatMessage{*m})).Execute(); err == nil {
+		t.Fatal("stream works")
+	}
+	path := filepath.Join(t.TempDir(), "a.mp3")
+	os.WriteFile(path, []byte("x"), 0o600)
+	file, _ := os.Open(path)
+	if _, _, err := client(t, "text", Options{}).AIAPI.CreateOpenAITranscription(ctx).File(file).Model("m").ResponseFormat("text").Execute(); err == nil {
+		t.Fatal("plain text works")
 	}
 }

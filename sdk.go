@@ -46,7 +46,7 @@ type Options struct {
 	Transport  http.RoundTripper // default http.DefaultTransport
 }
 
-// Client has all API areas: SMSAPI, AccountAPI, NumbersAPI, VoiceAPI, EmailAPI, WhatsAppAPI, MediaAPI, FlowAPI, AIAPI.
+// Client has all API areas: SMSAPI, AccountAPI, NumbersAPI, VoiceAPI, EmailAPI, WhatsAppAPI, RCSAPI, MediaAPI, FlowAPI, AIAPI.
 type Client struct{ *APIClient }
 
 // New makes a client for one API key (portal: System > API Keys).
@@ -82,7 +82,7 @@ func New(apiKey string, options *Options) (*Client, error) {
 		return nil, errors.New("host must start with https://, or the API key would be sent unencrypted")
 	}
 	cfg := NewConfiguration()
-	cfg.UserAgent = "parinfinity-go/0.1.1"
+	cfg.UserAgent = "parinfinity-go/0.2.0"
 	cfg.Servers = ServerConfigurations{{URL: strings.TrimRight(o.Host, "/")}}
 	cfg.HTTPClient = &http.Client{
 		Transport:     &transport{key: apiKey, options: o},
@@ -112,14 +112,23 @@ func ErrorInfo(err error) (status int, reason string) {
 	}
 	var answer struct {
 		Error struct {
-			Code   int
-			Reason string
+			Code    any
+			Message string
+			Reason  string
 		}
 	}
-	if json.Unmarshal(e.Body(), &answer) == nil && answer.Error.Code != 0 {
-		return answer.Error.Code, answer.Error.Reason
-	}
 	status, _ = strconv.Atoi(strings.SplitN(e.Error(), " ", 2)[0])
+	if json.Unmarshal(e.Body(), &answer) == nil {
+		if code, ok := answer.Error.Code.(float64); ok && code != 0 {
+			status = int(code)
+		}
+		if answer.Error.Reason != "" {
+			return status, answer.Error.Reason
+		}
+		if answer.Error.Message != "" { // AI errors have only a message
+			return status, answer.Error.Message
+		}
+	}
 	return status, e.Error()
 }
 

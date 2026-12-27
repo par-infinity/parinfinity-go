@@ -22,8 +22,8 @@ var _ MappedNullable = &ChatMessage{}
 // ChatMessage struct for ChatMessage
 type ChatMessage struct {
 	Role string `json:"role"`
-	// Text. May be null only for an `assistant` message with `tool_calls`.
-	Content   NullableString           `json:"content,omitempty"`
+	// Text, or a list of parts (text and, for some models, images). May be null only for an `assistant` message with `tool_calls`.
+	Content   interface{}              `json:"content,omitempty"`
 	ToolCalls []map[string]interface{} `json:"tool_calls,omitempty"`
 	// Required for the role `tool`.
 	ToolCallId *string `json:"tool_call_id,omitempty"`
@@ -74,46 +74,36 @@ func (o *ChatMessage) SetRole(v string) {
 }
 
 // GetContent returns the Content field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *ChatMessage) GetContent() string {
-	if o == nil || IsNil(o.Content.Get()) {
-		var ret string
+func (o *ChatMessage) GetContent() interface{} {
+	if o == nil {
+		var ret interface{}
 		return ret
 	}
-	return *o.Content.Get()
+	return o.Content
 }
 
 // GetContentOk returns a tuple with the Content field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *ChatMessage) GetContentOk() (*string, bool) {
-	if o == nil {
+func (o *ChatMessage) GetContentOk() (*interface{}, bool) {
+	if o == nil || IsNil(o.Content) {
 		return nil, false
 	}
-	return o.Content.Get(), o.Content.IsSet()
+	return &o.Content, true
 }
 
 // HasContent returns a boolean if a field has been set.
 func (o *ChatMessage) HasContent() bool {
-	if o != nil && o.Content.IsSet() {
+	if o != nil && !IsNil(o.Content) {
 		return true
 	}
 
 	return false
 }
 
-// SetContent gets a reference to the given NullableString and assigns it to the Content field.
-func (o *ChatMessage) SetContent(v string) {
-	o.Content.Set(&v)
-}
-
-// SetContentNil sets the value for Content to be an explicit nil
-func (o *ChatMessage) SetContentNil() {
-	o.Content.Set(nil)
-}
-
-// UnsetContent ensures that no value is present for Content, not even an explicit nil
-func (o *ChatMessage) UnsetContent() {
-	o.Content.Unset()
+// SetContent gets a reference to the given interface{} and assigns it to the Content field.
+func (o *ChatMessage) SetContent(v interface{}) {
+	o.Content = v
 }
 
 // GetToolCalls returns the ToolCalls field value if set, zero value otherwise.
@@ -191,8 +181,8 @@ func (o ChatMessage) MarshalJSON() ([]byte, error) {
 func (o ChatMessage) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["role"] = o.Role
-	if o.Content.IsSet() {
-		toSerialize["content"] = o.Content.Get()
+	if o.Content != nil {
+		toSerialize["content"] = o.Content
 	}
 	if !IsNil(o.ToolCalls) {
 		toSerialize["tool_calls"] = o.ToolCalls

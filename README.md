@@ -21,7 +21,7 @@ sent, err := client.SendSMS(ctx, *parinfinity.NewSmsSend("12025550123", "Hello",
 orders, _, err := client.NumbersAPI.InboundOrders(ctx).PageNumber(1).PageSize(50).Execute()
 ```
 
-Areas: `SMSAPI`, `AccountAPI`, `NumbersAPI`, `VoiceAPI`, `EmailAPI`, `WhatsAppAPI`, `MediaAPI`, `FlowAPI`, `AIAPI`.
+Areas: `SMSAPI`, `AccountAPI`, `NumbersAPI`, `VoiceAPI`, `EmailAPI`, `WhatsAppAPI`, `RCSAPI`, `MediaAPI`, `FlowAPI`, `AIAPI`.
 
 Errors: `parinfinity.ErrorInfo(err)` gives the HTTP status and reason. Test for `ErrConnectionFailed`, `ErrResultUnknown` and `ErrInvalidSignature` with `errors.Is`.
 
@@ -37,6 +37,16 @@ Webhooks: `parinfinity.VerifyWebhook(secret, r.Header, rawBody, 0)` with the raw
 - Keep the API key on your server, never in an app or web page.
 
 `bind_name` / `bindName` is the name of your SMS account in the portal. Every method is described in [docs](docs).
+
+## AI
+
+- Do not set `stream`, and do not use the plain text format for transcriptions: the SDK reads JSON answers only. The call raises an error after the API did the work, so it can be charged. To stream, use a library made for OpenAI with the base URL `https://api.par-infinity.com/api/v1/ai/openai`.
+- An answer can take longer than the usual 30 seconds: set `Timeout` in `Options`.
+
+## Changed in 0.2.0
+
+- New: RCS messages, and the AI endpoints in the OpenAI format.
+- `IdempotencyKey` of AI requests is optional now. The content of a `ChatMessage` is `interface{}`: text or a list of parts.
 
 ## License
 

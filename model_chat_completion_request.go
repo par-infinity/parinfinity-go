@@ -26,8 +26,10 @@ type ChatCompletionRequest struct {
 	// The conversation so far, oldest first.
 	Messages []ChatMessage `json:"messages"`
 	// Most tokens the answer may have. The highest value is a limit of your account.
-	MaxOutputTokens *int32         `json:"max_output_tokens,omitempty"`
-	ExtraArgs       *ChatExtraArgs `json:"extra_args,omitempty"`
+	MaxOutputTokens *int32 `json:"max_output_tokens,omitempty"`
+	// `true`: the answer comes in parts, as server-sent events.
+	Stream    *bool          `json:"stream,omitempty"`
+	ExtraArgs *ChatExtraArgs `json:"extra_args,omitempty"`
 }
 
 type _ChatCompletionRequest ChatCompletionRequest
@@ -40,6 +42,8 @@ func NewChatCompletionRequest(model string, messages []ChatMessage) *ChatComplet
 	this := ChatCompletionRequest{}
 	this.Model = model
 	this.Messages = messages
+	var stream bool = false
+	this.Stream = &stream
 	return &this
 }
 
@@ -48,6 +52,8 @@ func NewChatCompletionRequest(model string, messages []ChatMessage) *ChatComplet
 // but it doesn't guarantee that properties required by API are set
 func NewChatCompletionRequestWithDefaults() *ChatCompletionRequest {
 	this := ChatCompletionRequest{}
+	var stream bool = false
+	this.Stream = &stream
 	return &this
 }
 
@@ -131,6 +137,38 @@ func (o *ChatCompletionRequest) SetMaxOutputTokens(v int32) {
 	o.MaxOutputTokens = &v
 }
 
+// GetStream returns the Stream field value if set, zero value otherwise.
+func (o *ChatCompletionRequest) GetStream() bool {
+	if o == nil || IsNil(o.Stream) {
+		var ret bool
+		return ret
+	}
+	return *o.Stream
+}
+
+// GetStreamOk returns a tuple with the Stream field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ChatCompletionRequest) GetStreamOk() (*bool, bool) {
+	if o == nil || IsNil(o.Stream) {
+		return nil, false
+	}
+	return o.Stream, true
+}
+
+// HasStream returns a boolean if a field has been set.
+func (o *ChatCompletionRequest) HasStream() bool {
+	if o != nil && !IsNil(o.Stream) {
+		return true
+	}
+
+	return false
+}
+
+// SetStream gets a reference to the given bool and assigns it to the Stream field.
+func (o *ChatCompletionRequest) SetStream(v bool) {
+	o.Stream = &v
+}
+
 // GetExtraArgs returns the ExtraArgs field value if set, zero value otherwise.
 func (o *ChatCompletionRequest) GetExtraArgs() ChatExtraArgs {
 	if o == nil || IsNil(o.ExtraArgs) {
@@ -177,6 +215,9 @@ func (o ChatCompletionRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["messages"] = o.Messages
 	if !IsNil(o.MaxOutputTokens) {
 		toSerialize["max_output_tokens"] = o.MaxOutputTokens
+	}
+	if !IsNil(o.Stream) {
+		toSerialize["stream"] = o.Stream
 	}
 	if !IsNil(o.ExtraArgs) {
 		toSerialize["extra_args"] = o.ExtraArgs
