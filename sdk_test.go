@@ -78,7 +78,7 @@ func TestSendAndReusedConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := calls(t, "reused-drop")
-	want := call{"POST", "/api/v1/sms/send/", "test-key", "parinfinity-go/0.2.0", `{"bind_name":"b","message":"Hi","to":"12025550123"}`}
+	want := call{"POST", "/api/v1/sms/send/", "test-key", "parinfinity-go/0.2.1", `{"bind_name":"b","message":"Hi","to":"12025550123"}`}
 	if len(got) != 2 || got[0] != want {
 		t.Fatalf("%d calls: %+v", len(got), got)
 	}

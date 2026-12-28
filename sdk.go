@@ -82,7 +82,7 @@ func New(apiKey string, options *Options) (*Client, error) {
 		return nil, errors.New("host must start with https://, or the API key would be sent unencrypted")
 	}
 	cfg := NewConfiguration()
-	cfg.UserAgent = "parinfinity-go/0.2.0"
+	cfg.UserAgent = "parinfinity-go/0.2.1"
 	cfg.Servers = ServerConfigurations{{URL: strings.TrimRight(o.Host, "/")}}
 	cfg.HTTPClient = &http.Client{
 		Transport:     &transport{key: apiKey, options: o},
